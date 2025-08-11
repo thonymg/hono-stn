@@ -1,7 +1,9 @@
 import configureOpenAPI from "@/lib/configure-open-api";
 import createApp from "@/lib/create-app";
 import index from "@/routes/index.route";
+import messages from "@/routes/messages/messages.index";
 import tasks from "@/routes/tasks/tasks.index";
+import users from "@/routes/users/users.index";
 
 const app = createApp();
 
@@ -10,6 +12,8 @@ configureOpenAPI(app);
 const routes = [
   index,
   tasks,
+  users,
+  messages,
 ] as const;
 
 routes.forEach((route) => {
