@@ -43,7 +43,7 @@ export const listByUser: AppRouteHandler<ListByUserRoute> = async (c) => {
     where: eq(messages.userId, id),
   });
   
-  return c.json(userMessages);
+  return c.json(userMessages, HttpStatusCodes.OK);
 };
 
 export const create: AppRouteHandler<CreateRoute> = async (c) => {
@@ -55,8 +55,20 @@ export const create: AppRouteHandler<CreateRoute> = async (c) => {
   
   if (!userExists) {
     return c.json(
-      { message: "User not found" },
-      HttpStatusCodes.NOT_FOUND,
+      {
+        success: false,
+        error: {
+          issues: [
+            {
+              code: "invalid_type",
+              path: ["userId"],
+              message: "User not found",
+            },
+          ],
+          name: "ZodError",
+        },
+      },
+      HttpStatusCodes.UNPROCESSABLE_ENTITY,
     );
   }
   
@@ -89,7 +101,6 @@ export const getOne: AppRouteHandler<GetOneRoute> = async (c) => {
   return c.json(message, HttpStatusCodes.OK);
 };
 
-// Helper function to check message ownership
 const checkMessageOwnership = (messageUserId: number, requestUserId: number) => {
   return messageUserId === requestUserId;
 };
@@ -98,14 +109,24 @@ export const patch: AppRouteHandler<PatchRoute> = async (c) => {
   const { id } = c.req.valid("param");
   const updates = c.req.valid("json");
   
-  // For demo purposes, we'll get userId from header
-  // In real app, this would come from JWT/session
   const requestUserId = Number(c.req.header("x-user-id"));
   
   if (!requestUserId) {
     return c.json(
-      { message: "User ID required in x-user-id header" },
-      HttpStatusCodes.UNAUTHORIZED,
+      {
+        success: false,
+        error: {
+          issues: [
+            {
+              code: "custom",
+              path: [],
+              message: "User ID required in x-user-id header",
+            },
+          ],
+          name: "ZodError",
+        },
+      },
+      HttpStatusCodes.UNPROCESSABLE_ENTITY,
     );
   }
 
@@ -157,13 +178,12 @@ export const patch: AppRouteHandler<PatchRoute> = async (c) => {
 export const remove: AppRouteHandler<RemoveRoute> = async (c) => {
   const { id } = c.req.valid("param");
   
-  // For demo purposes, we'll get userId from header
   const requestUserId = Number(c.req.header("x-user-id"));
   
   if (!requestUserId) {
     return c.json(
       { message: "User ID required in x-user-id header" },
-      HttpStatusCodes.UNAUTHORIZED,
+      HttpStatusCodes.FORBIDDEN,
     );
   }
   

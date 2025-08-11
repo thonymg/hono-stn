@@ -6,13 +6,20 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "node ./dist/src/index.js",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "lint:fix": "npm run lint --fix",
-    "test": "cross-env NODE_ENV=test vitest", "seed": "tsx src/db/seed.ts",
-    "seed:messages": "tsx src/db/seed-messages.ts",
-    "build": "tsc && tsc-alias"
-  },
+
+  "docker:build": "docker build -t hono-api .",
+    "docker:run": "docker run -p 9999:9999 hono-api",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "deploy": "chmod +x deploy.sh && ./deploy.sh",
+  "typecheck": "tsc --noEmit",
+  "lint": "eslint .",
+  "lint:fix": "npm run lint --fix",
+  "test": "cross-env NODE_ENV=test vitest", "seed": "tsx src/db/seed.ts",
+  "seed:messages": "tsx src/db/seed-messages.ts",
+  "build": "tsc && tsc-alias"
+},
   "dependencies": {
     "@hono/node-server": "^1.18.1",
     "@hono/zod-openapi": "^1.0.2",
